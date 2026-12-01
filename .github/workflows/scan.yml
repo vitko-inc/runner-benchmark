@@ -12,21 +12,38 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Workflow triggers (benchmark workflows start on workflow_dispatch only)
+      - name: Checkout base disclosure scanner
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .disclosure-base
+          sparse-checkout: .github/disclosure
+          persist-credentials: false
+      - name: Select disclosure scanner
+        env:
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --user pyyaml==6.0.2
-          python3 harness/trigger_guard.py --local .github/workflows
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "DISCLOSURE_SCANNER=.disclosure-base/.github/disclosure/scan.py" >> "$GITHUB_ENV"
+          else
+            echo "DISCLOSURE_SCANNER=.github/disclosure/scan.py" >> "$GITHUB_ENV"
+          fi
       - name: Files
-        run: python3 .github/disclosure/scan.py
+        run: python3 "$DISCLOSURE_SCANNER"
       - name: Commit messages
-        run: python3 .github/disclosure/scan.py --no-files --git-log HEAD
+        run: python3 "$DISCLOSURE_SCANNER" --no-files --git-log HEAD
       - name: Pull request title, body and branch
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BRANCH: ${{ github.head_ref }}
-        run: printf '%s\n%s\n%s\n' "$PR_TITLE" "$PR_BRANCH" "$PR_BODY" | python3 .github/disclosure/scan.py --text pull-request
+        run: printf '%s\n%s\n%s\n' "$PR_TITLE" "$PR_BRANCH" "$PR_BODY" | python3 "$DISCLOSURE_SCANNER" --text pull-request
+      - name: Workflow triggers (benchmark workflows start on workflow_dispatch only)
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --user pyyaml==6.0.2
+          python3 harness/trigger_guard.py --local .github/workflows
   check:
     runs-on: ubuntu-latest
     steps:
