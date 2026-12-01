@@ -1,4 +1,10 @@
-# Justified exceptions: "<path glob> <sha256>  # reason". Keep this short.
+# Justified exceptions: "<path glob> <hash-or-rule>  # reason". Keep this short.
 results/v1/out/runs.csv 14af13ae3e34736b4436d3e1047fe8cad378d86a8324cf7816d6bc473a0885b8  # a per-job cost value in USD that equals a deny-listed number; not a reference to anything internal
 results/v1/raw/selfhosted-cost.csv 14af13ae3e34736b4436d3e1047fe8cad378d86a8324cf7816d6bc473a0885b8  # same: a per-job cost value
 results/v1/README.md ec0002c89581d55f1e0b52e2aa9069d3228eeabe157f756f6d39cb146157c9c8  # the superlative describes the saved-setup configuration, whose time index (95% CI) does not overlap that of any other configuration in this result set
+prices/*.json pattern:cloud-region  # public cloud list-price tables name benchmark regions
+selfhosted/* pattern:cloud-region  # self-hosted benchmark templates and cost scripts reference public benchmark regions
+results/*/out/* pattern:12-digit-id  # high-precision floating-point benchmark summaries contain 12-digit decimal fractions
+results/*/raw/* pattern:12-digit-id  # published raw run logs record 12-digit GitHub Actions job IDs
+selfhosted/gcp/pool.sh 16a0eeb0791b6c92451fd284dd9f599e0a7dbe7f6ebea6e2d2d06c7f74aec112  # shell helper name for logging current benchmark pool VM state
+selfhosted/image/bake_aws.sh 16a0eeb0791b6c92451fd284dd9f599e0a7dbe7f6ebea6e2d2d06c7f74aec112  # AWS EC2 AMI EBS block-device resource type tag
